@@ -18,7 +18,7 @@ Goal: both apps boot, talk to each other, talk to Postgres, and can make one log
 - [x] Alembic initialised; first migration enables `vector` extension + creates `llm_usage` table
 - [x] pytest + ruff setup; tests for `/health` and CORS
 - [x] `services/pricing.py` with per-model input/output prices for the default models
-- [x] `services/llm.py`: provider abstraction (Groq, OpenAI, Anthropic), `complete()` and `stream()`,
+- [x] `services/llm.py`: provider abstraction (Groq, OpenAI, Anthropic), `generate()` and `stream()`,
       usage logging (tokens, latency, cost, success/error, cached) to `llm_usage`
 - [x] Backend reads `X-LLM-Provider` (validated) with fallback to `DEFAULT_PROVIDER`
 - [x] `GET /api/models` lists providers/models with an `available` flag (true when a key is configured)

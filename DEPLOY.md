@@ -169,7 +169,7 @@ If every request succeeds, Render added more than one hop for your route. Raise
 4. Open the Vercel URL and check each feature:
    - **Insights**: *Generate summary*
    - **SEO Audit**: audit any public URL
-   - **Copilot**: *Bloom Bakery* → "What is the Q3 catering goal?"
+   - **Copilot**: *Bloom Bakery* → "What is the Q4 budget and how is it split?"
 
    Each AI call should then appear on the **Usage** page.
 

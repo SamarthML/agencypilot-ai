@@ -149,7 +149,7 @@ AgencyPilot/
 
 ### LLM calls (non-negotiable)
 - **All LLM calls go through `backend/app/services/llm.py`.** No other module imports `openai`,
-  `anthropic`, `groq`, or calls a provider URL. Features call e.g. `llm.complete(...)` / `llm.stream(...)`
+  `anthropic`, `groq`, or calls a provider URL. Features call e.g. `llm.generate(...)` / `llm.stream(...)`
   with a `provider`, `model`, `feature` tag, and messages.
 - **Every LLM call is logged to the `llm_usage` table**: id, timestamp, feature, provider, model,
   input_tokens, output_tokens, latency_ms, cost_usd, success/error. This includes streaming calls
