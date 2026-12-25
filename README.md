@@ -28,6 +28,8 @@ documents and monthly reports, with every LLM call tracked for tokens, latency a
 | ![SEO AI fixes](docs/screenshots/seo-audit-2.png) **SEO Audit**: prioritised AI fixes | ![Copilot](docs/screenshots/copilot.png) **Copilot**: streamed answer with page citation |
 | ![Report](docs/screenshots/report.png) **Report**: editable monthly report, PDF export | ![Usage](docs/screenshots/usage.png) **Usage**: cost, latency, cache savings per call |
 
+**New here?** The [complete learning guide](docs/INDEX.md) explains the whole project from zero, with real code, diagrams and interview questions.
+
 ## Why I built this
 
 Agencies spend hours every month turning client data into the same deliverables: "what changed
@@ -41,7 +43,7 @@ log and one Postgres database, built the way I'd build them for production.
 | Micro app | What it does |
 |---|---|
 | **Client Insights** | CSV upload → Pandas KPIs (sessions, CVR, revenue, ROAS, CPA, AOV, period-over-period deltas, channel breakdown, notable-change signals) → Recharts charts → AI summary and Q&A written **only from the computed KPI JSON**. The raw CSV never reaches the LLM. |
-| **SEO Audit** | URL → SSRF-guarded fetch → 10 rule-based checks → weighted 0-100 score computed in code → AI report (5 prioritised fixes, rewritten title/meta, keywords, content ideas) from the failed checks. Audit history per client, print-to-PDF. |
+| **SEO Audit** | URL → SSRF-guarded fetch → 10 rule-based checks → weighted 0-100 score computed in code → AI report (5 prioritised fixes, rewritten title/meta, keywords, content ideas) from all ten check results, failed checks first. Audit history per client, print-to-PDF. |
 | **Client Copilot** | Upload PDF/TXT/MD → token-aware chunking → `bge-small-en-v1.5` embeddings in pgvector (HNSW) → follow-up rewrite → retrieval → similarity guardrail → **streamed** answer (SSE) with clickable page citations. Thumbs feedback is stored. |
 | **Report Generator** | Pick a month → calendar-month KPIs vs the previous month, top movers and the latest SEO audit → grounded narrative (validated JSON) → edit every section in the browser → mark final → A4 PDF export. |
 | **Model switcher** | Groq (default), OpenAI or Claude per request via the `X-LLM-Provider` header; unavailable providers are disabled. |
@@ -95,8 +97,9 @@ inventing figures. Reports use the same rule: calendar-month metrics plus the la
 daily rows. A test asserts that no raw rows appear in the prompt.
 
 **2. The SEO score is rule-based; the LLM only explains it.** Ten pure-function checks
-(pass 1 / warn 0.5 / fail 0, weighted) produce a reproducible 0-100 score. The LLM gets the failed
-checks plus the title, meta and first 1,500 characters of text. If it fails, the audit still returns
+(pass 1 / warn 0.5 / fail 0, weighted) produce a reproducible 0-100 score. The LLM gets all ten
+check results (and is told to fix failed ones first) plus the title, meta, H1 and first 1,500
+characters of text. If it fails, the audit still returns
 with `ai: null`. The fetcher is an **SSRF guard**: http/https on default ports only, every resolved
 IP must be public (private, loopback, link-local, CGNAT, multicast, IPv4-mapped and NAT64 blocked),
 re-checked on each of up to 5 manually followed redirects, and the connection is pinned to the
@@ -111,7 +114,8 @@ silently truncated.
 
 **4. Similarity threshold calibrated on real scores.** With bge-small, in-document questions scored
 **≥ 0.52** and unrelated ones **0.36-0.50**, so `COPILOT_MIN_SIMILARITY = 0.5`. Below it the Copilot
-answers "couldn't find this" **without an LLM call** (logged as `skipped`, $0).
+answers "couldn't find this" **without calling the answer model** (logged as `skipped`). A first
+question then costs $0; a follow-up still pays for the small query-rewrite call made before the search.
 ([screenshot](docs/screenshots/copilot-guardrail.png))
 
 **5. One provider abstraction.** Groq, OpenAI and Claude sit behind `generate()` / `stream()` /
